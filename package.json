@@ -1,0 +1,102 @@
+{
+  "name": "dsh-message-tools",
+  "version": "0.1.0",
+  "description": "Rerun, rewind, and edit sent messages, and edit model replies and thinking, in DeepSeek Harness",
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "message-edit",
+    "rewind"
+  ],
+  "homepage": "https://github.com/ldblckrs-258/dsh-message-tools#readme",
+  "bugs": "https://github.com/ldblckrs-258/dsh-message-tools/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ldblckrs-258/dsh-message-tools.git"
+  },
+  "license": "MIT",
+  "author": "ldblckrs-258",
+  "type": "module",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./lib/client.js",
+    "./package.json": "./package.json",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "icon": "./icon.svg",
+  "files": [
+    "index.js",
+    "edits.js",
+    "restart.js",
+    "errors.js",
+    "protocol.js",
+    "lib/client.js",
+    "cordis.patch.yml",
+    "icon.svg",
+    "locale/*.json",
+    "THIRD-PARTY-LICENSES.txt",
+    "docs"
+  ],
+  "engines": {
+    "dsh": ">=0.4.0-alpha.1 <0.5.0"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "prepack": "tsdown",
+    "test": "node --test test/*.test.js"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/dsh-client-ui-primitives": ">=0.4.0-alpha.1 <0.5.0",
+    "@deepseek-ai/dsh-llm": ">=0.4.0-alpha.1 <0.5.0",
+    "@deepseek-ai/dsh-session": ">=0.4.0-alpha.1 <0.5.0",
+    "@deepseek-ai/dsh-session-store": ">=0.4.0-alpha.1 <0.5.0",
+    "react": "^18.2.0 || ^19.0.0",
+    "react-dom": "^18.2.0 || ^19.0.0"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-connection",
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-chat",
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-workspace"
+      ]
+    }
+  },
+  "devDependencies": {
+    "@codemirror/commands": "^6.11.2",
+    "@codemirror/lang-markdown": "^6.5.3",
+    "@codemirror/language": "^6.13.1",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.44.4",
+    "@deepseek-ai/cordis": "4.2.2-alpha.3",
+    "@deepseek-ai/dsh-agent": "0.4.0-alpha.1",
+    "@deepseek-ai/dsh-agent-default-model": "0.4.0-alpha.1",
+    "@deepseek-ai/dsh-agent-loop": "0.4.0-alpha.1",
+    "@deepseek-ai/dsh-agent-loop-testkit": "0.4.0-alpha.1",
+    "@deepseek-ai/dsh-api-remote-access": "0.4.0-alpha.1",
+    "@deepseek-ai/dsh-api-session-controller": "0.4.0-alpha.1",
+    "@deepseek-ai/dsh-client-ui-chat": "0.4.0-alpha.1",
+    "@deepseek-ai/dsh-client-ui-conversation": "0.4.0-alpha.1",
+    "@deepseek-ai/dsh-client-ui-primitives": "0.4.0-alpha.1",
+    "@deepseek-ai/dsh-llm": "0.4.0-alpha.1",
+    "@deepseek-ai/dsh-session": "0.4.0-alpha.1",
+    "@deepseek-ai/dsh-session-data-persisted": "0.4.0-alpha.1",
+    "@deepseek-ai/dsh-session-persistence-jsonl": "0.4.0-alpha.1",
+    "@deepseek-ai/dsh-session-projection": "0.4.0-alpha.1",
+    "@deepseek-ai/dsh-session-query": "0.4.0-alpha.1",
+    "@deepseek-ai/dsh-session-store": "0.4.0-alpha.1",
+    "@deepseek-ai/dsh-typert-registry": "0.4.0-alpha.1",
+    "@lezer/highlight": "^1.2.5",
+    "tsdown": "^0.23.12"
+  }
+}

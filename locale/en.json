@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Message tools",
+    "description": "Run a sent message again, rewind to before it, or edit it with or without running it again. Edit the model's replies and thinking in a Markdown editor."
+  }
+}
