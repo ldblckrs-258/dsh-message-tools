@@ -11,6 +11,25 @@ export async function agentOf(ctx, sessionId) {
 }
 
 const titleOf = (ctx, session) => ctx.sessionProjections.getProjections(session, ['title']).values.title
+const planOf = (ctx, session) => ctx.sessionProjections.getProjections(session, ['plan']).values.plan
+
+const PERMISSION_EVENTS = ['permission/preset', 'sandbox/mode', 'approval/policy']
+
+/** DSH logs these settings in the conversation, so a cut drops every change made after it. */
+function keepSettings(ctx, session, events, child) {
+  const selected = ctx.agents.get(session.id).model.current()
+  if (selected !== undefined) child.model.select(selected)
+  for (const type of PERMISSION_EVENTS) {
+    const last = events.findLast(event => event.type === type)
+    if (last?.seq >= child.session.inheritedEventCount) child.session.append(type, last.data)
+  }
+  const plan = planOf(ctx, session)
+  if (plan === undefined) return
+  // A switch made during a turn is pending, and is only logged at the next step.
+  const active = plan.active !== plan.pending
+  const kept = planOf(ctx, child.session)
+  if (kept.active !== active || kept.pending) child.session.append('plan/mode', { active })
+}
 
 async function forkBefore(ctx, session, events, target) {
   const plan = cut => () => ({
@@ -26,6 +45,7 @@ async function forkBefore(ctx, session, events, target) {
           appendPluginRecord(agent.session, EDIT_RECORD, event.data)
         }
       }
+      keepSettings(ctx, session, events, agent)
     },
   })
   try {

@@ -47,6 +47,22 @@ class PointQuery extends SessionQueryEngine {
   searchEvents() { return Promise.reject(new Error('unused')) }
 }
 
+const unchecked = { parse: value => value }
+
+/** Stands in for dsh-plan-mode: a switch made during a turn is `pending` until `plan/mode` is logged. */
+const planProjection = {
+  key: 'plan',
+  stateVersion: 1,
+  stateSchema: unchecked,
+  init: () => ({ active: false, pending: false }),
+  apply: (state, event) => {
+    if (event.type === 'plan/mode') return { active: event.data.active, pending: false }
+    if (event.type !== 'command/run' || event.data.name !== 'plan') return state
+    return { ...state, pending: (event.data.args !== 'off') !== state.active }
+  },
+  wire: { viewSchema: unchecked, view: state => state },
+}
+
 export async function temporaryRoot(t) {
   const root = await mkdtemp(join(tmpdir(), 'dsh-message-tools-'))
   t.after(() => rm(root, { recursive: true, force: true }))
@@ -64,6 +80,7 @@ export async function mountStack(t, { root, plugin = true } = {}) {
   const llm = new Replies()
   ctx.llm.registerAdapter(['mock'], llm)
   await new PointQuery(ctx).initialize()
+  await ctx.sessionProjections.register(planProjection)
 
   const noop = () => () => {}
   const archived = []

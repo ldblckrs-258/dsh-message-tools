@@ -44,6 +44,7 @@ The buttons are under each message. For older replies, point at the reply to sho
 - **Only the conversation is rewound.** Files that the model changed stay as they are.
 - **Save changes what the model sees from its next request on.** Later messages stay as they are, and the edit is kept after a restart. The original text also stays in the conversation's log file.
 - Attached images and files are kept when a message runs again.
+- The new conversation keeps the model, permissions, and plan mode that are selected now, not the ones from when the message was sent.
 
 ## Limits
 

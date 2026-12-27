@@ -153,3 +153,62 @@ test('the new conversation does not name its source, so deleting the archived so
     assert.equal(child.session.header.parentSession, undefined)
   }
 })
+
+test('a rerun and a rewind use the model selected now, not the one selected when the message was sent', async (t) => {
+  const now = { provider: 'mock', model: 'other' }
+  for (const position of [0, 1]) {
+    for (const run of [true, false]) {
+      const stack = await mountStack(t)
+      const agent = await stack.start('chat')
+      agent.model.select({ provider: 'mock', model: 'mock' })
+      const ids = [await stack.say(agent, 'question 1'), await stack.say(agent, 'question 2')]
+      agent.model.select(now)
+      const child = await childOf(stack, await stack.restart({ sessionId: 'chat', messageId: ids[position], run }))
+      assert.deepEqual(child.model.current(), now)
+      if (run) assert.equal(stack.llm.requests.at(-1).model, 'other')
+    }
+  }
+})
+
+test('a rerun and a rewind keep the permissions chosen now, so a restart never widens access again', async (t) => {
+  const permissions = session => ['sandbox/mode', 'approval/policy', 'permission/preset']
+    .map(type => session.findLast(event => event.type === type)?.data)
+  for (const position of [0, 1]) {
+    for (const run of [true, false]) {
+      const stack = await mountStack(t)
+      const agent = await stack.start('chat')
+      agent.session.append('permission/preset', { preset: 'full' })
+      agent.session.append('sandbox/mode', { mode: 'danger-full-access' })
+      agent.session.append('approval/policy', { policy: 'never' })
+      const ids = [await stack.say(agent, 'question 1'), await stack.say(agent, 'question 2')]
+      agent.session.append('sandbox/mode', { mode: 'read-only' })
+      agent.session.append('approval/policy', { policy: 'ask' })
+      let whenCalled
+      stack.llm.onRequest = () => { whenCalled = stack.ctx.agents.list().find(({ id }) => id !== 'chat').session.readEvents() }
+      const child = await childOf(stack, await stack.restart({ sessionId: 'chat', messageId: ids[position], run }))
+      const expected = [{ mode: 'read-only' }, { policy: 'ask' }, { preset: 'full' }]
+      assert.deepEqual(permissions(await child.session.readEvents()), expected)
+      if (run) assert.deepEqual(permissions(await whenCalled), expected)
+    }
+  }
+})
+
+test('a rerun and a rewind keep plan mode as it is now, including a switch that waits for the next step', async (t) => {
+  const switches = {
+    entered: { kept: false, append: session => session.append('plan/mode', { active: true }), active: true },
+    left: { kept: true, append: session => session.append('plan/mode', { active: false }), active: false },
+    waiting: { kept: false, append: session => session.append('command/run', { commandId: 'c1', name: 'plan', args: '' }), active: true },
+  }
+  for (const [name, { kept, append, active }] of Object.entries(switches)) {
+    for (const position of [0, 1]) {
+      const stack = await mountStack(t)
+      const agent = await stack.start('chat')
+      if (kept) agent.session.append('plan/mode', { active: true })
+      const ids = [await stack.say(agent, 'question 1'), await stack.say(agent, 'question 2')]
+      append(agent.session)
+      const child = await childOf(stack, await stack.restart({ sessionId: 'chat', messageId: ids[position], run: true }))
+      const { plan } = stack.ctx.sessionProjections.getProjections(child.session, ['plan']).values
+      assert.deepEqual(plan, { active, pending: false }, name)
+    }
+  }
+})

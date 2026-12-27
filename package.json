@@ -1,6 +1,6 @@
 {
   "name": "dsh-message-tools",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Rerun, rewind, and edit sent messages, and edit model replies and thinking, in DeepSeek Harness",
   "keywords": [
     "dsh",

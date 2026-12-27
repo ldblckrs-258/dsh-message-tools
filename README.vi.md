@@ -44,6 +44,7 @@ Các nút nằm dưới mỗi tin nhắn. Với câu trả lời cũ, rê chuộ
 - **Chỉ cuộc trò chuyện được quay về.** Những file model đã sửa vẫn giữ nguyên.
 - **Save thay đổi nội dung model thấy từ lần gọi kế tiếp.** Các tin nhắn phía sau giữ nguyên, và bản sửa vẫn còn sau khi khởi động lại. Nội dung gốc cũng vẫn nằm trong file log của cuộc trò chuyện.
 - Ảnh và file đính kèm được giữ lại khi chạy lại tin nhắn.
+- Cuộc trò chuyện mới giữ model, quyền truy cập và plan mode đang được chọn, không lấy lại các lựa chọn lúc gửi tin nhắn.
 
 ## Giới hạn
 
